@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Image Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        form { max-width: 600px; margin: auto; }
+        label { display: block; margin-top: 10px; }
+        input, select, button { width: 100%; padding: 8px; margin-top: 5px; }
+        button { background-color: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        #result { margin-top: 20px; text-align: center; }
+        img { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <h1>AI-Powered Image Generator</h1>
+    <p>Generate images using Stable Diffusion models. Please use ethically and respect content guidelines.</p>
+
+    <form id="generateForm">
+        <label for="prompt">Prompt:</label>
+        <input type="text" id="prompt" name="prompt" required placeholder="e.g., A futuristic city at sunset, highly detailed, 4k">
+
+        <label for="negative_prompt">Negative Prompt:</label>
+        <input type="text" id="negative_prompt" name="negative_prompt" placeholder="e.g., low-res, watermark, text">
+
+        <label for="steps">Inference Steps:</label>
+        <input type="number" id="steps" name="steps" value="20" min="1" max="100">
+
+        <label for="guidance_scale">Guidance Scale:</label>
+        <input type="number" id="guidance_scale" name="guidance_scale" value="7.5" step="0.1" min="1" max="20">
+
+        <label for="width">Width:</label>
+        <input type="number" id="width" name="width" value="1024" min="256" max="2048" step="64">
+
+        <label for="height">Height:</label>
+        <input type="number" id="height" name="height" value="1024" min="256" max="2048" step="64">
+
+        <label for="model">Model:</label>
+        <select id="model" name="model">
+            <option value="stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL Base 1.0</option>
+            <option value="runwayml/stable-diffusion-v1-5">Stable Diffusion v1.5</option>
+        </select>
+
+        <button type="submit">Generate Image</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('generateForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Generating image...</p>';
+
+            try {
+                const response = await fetch('/', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <img src="${data.image_url}" alt="Generated Image">
+                        <p><strong>Prompt:</strong> ${data.metadata.prompt}</p>
+                        <p><strong>Negative Prompt:</strong> ${data.metadata.negative_prompt}</p>
+                        <p><strong>Steps:</strong> ${data.metadata.steps}, <strong>Guidance:</strong> ${data.metadata.guidance_scale}</p>
+                        <p><strong>Size:</strong> ${data.metadata.width}x${data.metadata.height}, <strong>Model:</strong> ${data.metadata.model}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p>Error: ${data.error}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<p>An error occurred. Please try again.</p>';
+            }
+        });
+    </script>
+</body>
+</html>
